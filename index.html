@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>NutriTrack — Seguimiento Nutricional</title>
+    <meta name="description" content="NutriTrack: app de seguimiento nutricional para deportistas en definición. Calcula macros con Harris-Benedict.">
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+    <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+</head>
+<body>
+    <div id="app-container">
+
+        <!-- ================= HOY (DASHBOARD) ================= -->
+        <main id="screen-hoy" class="screen active">
+            <header class="header">
+                <div class="header-left">
+                    <div class="app-icon"><ion-icon name="nutrition-outline"></ion-icon></div>
+                    <span class="app-title">NutriTrack</span>
+                </div>
+                <div class="header-right">
+                    <div class="day-pill" id="day-streak">🔥 Día 1</div>
+                </div>
+            </header>
+
+            <!-- Meal Selector -->
+            <section class="meal-selector">
+                <button class="meal-tab active" data-meal="desayuno"><ion-icon name="sunny-outline"></ion-icon> Desayuno</button>
+                <button class="meal-tab" data-meal="media"><ion-icon name="cafe-outline"></ion-icon> Media M.</button>
+                <button class="meal-tab" data-meal="comida"><ion-icon name="restaurant-outline"></ion-icon> Comida</button>
+                <button class="meal-tab" data-meal="merienda"><ion-icon name="ice-cream-outline"></ion-icon> Merienda</button>
+                <button class="meal-tab" data-meal="cena"><ion-icon name="moon-outline"></ion-icon> Cena</button>
+            </section>
+
+            <!-- Calories Ring -->
+            <section class="calories-section">
+                <div class="cal-left">
+                    <span class="cal-title">Calorías restantes</span>
+                    <div class="cal-value">
+                        <span class="number" id="cal-remaining">2.131</span>
+                        <span class="unit">Kcal</span>
+                    </div>
+                    <div class="cal-sub">
+                        <span id="cal-consumed">0</span> consumidas de <span id="cal-target">2.131</span>
+                    </div>
+                </div>
+                <div class="cal-right">
+                    <div class="progress-ring">
+                        <svg viewBox="0 0 100 100">
+                            <circle class="ring-bg" cx="50" cy="50" r="42"></circle>
+                            <circle class="ring-prot" id="ring-prot" cx="50" cy="50" r="42" stroke-dasharray="264" stroke-dashoffset="264"></circle>
+                            <circle class="ring-carb" id="ring-carb" cx="50" cy="50" r="36" stroke-dasharray="226" stroke-dashoffset="226"></circle>
+                            <circle class="ring-fat" id="ring-fat" cx="50" cy="50" r="30" stroke-dasharray="188" stroke-dashoffset="188"></circle>
+                        </svg>
+                        <div class="ring-icon">🔥</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Macros Cards -->
+            <section class="macros-section">
+                <div class="macro-card prot">
+                    <div class="macro-header"><ion-icon name="fish"></ion-icon> Proteínas</div>
+                    <div class="macro-bar-wrap">
+                        <div class="macro-bar-bg"><div class="macro-bar-fill prot-fill" id="prot-bar" style="width:0%"></div></div>
+                        <div class="macro-nums"><span id="prot-eaten">0g</span> / <span id="prot-goal">134g</span></div>
+                    </div>
+                </div>
+                <div class="macro-card carb">
+                    <div class="macro-header"><ion-icon name="leaf"></ion-icon> Carbohidratos</div>
+                    <div class="macro-bar-wrap">
+                        <div class="macro-bar-bg"><div class="macro-bar-fill carb-fill" id="carb-bar" style="width:0%"></div></div>
+                        <div class="macro-nums"><span id="carb-eaten">0g</span> / <span id="carb-goal">213g</span></div>
+                    </div>
+                </div>
+                <div class="macro-card fat">
+                    <div class="macro-header"><ion-icon name="water"></ion-icon> Grasas</div>
+                    <div class="macro-bar-wrap">
+                        <div class="macro-bar-bg"><div class="macro-bar-fill fat-fill" id="fat-bar" style="width:0%"></div></div>
+                        <div class="macro-nums"><span id="fat-eaten">0g</span> / <span id="fat-goal">54g</span></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Hydration -->
+            <section class="hydration-section">
+                <div class="hydration-card">
+                    <div class="hydration-left">
+                        <span class="hydration-icon">💧</span>
+                        <div class="hydration-info">
+                            <span class="hydration-title">Hidratación</span>
+                            <span class="hydration-sub" id="hydration-ml">0 / 2.345 ml</span>
+                        </div>
+                    </div>
+                    <div class="hydration-right">
+                        <button class="hydration-btn" id="btn-water-minus"><ion-icon name="remove"></ion-icon></button>
+                        <span class="hydration-count" id="water-count">0</span>
+                        <button class="hydration-btn" id="btn-water-plus"><ion-icon name="add"></ion-icon></button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Recently Logged -->
+            <section class="logged-section">
+                <h3 class="section-title">Registrado hoy</h3>
+                <div id="food-list">
+                    <div class="empty-state">
+                        <ion-icon name="fast-food-outline"></ion-icon>
+                        <p>Aún no has registrado ningún alimento</p>
+                        <span>Pulsa + para añadir tu primera comida</span>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- ================= HISTORIAL ================= -->
+        <main id="screen-historial" class="screen">
+            <header class="header">
+                <div class="header-left">
+                    <div class="app-icon"><ion-icon name="nutrition-outline"></ion-icon></div>
+                    <span class="app-title">Historial</span>
+                </div>
+            </header>
+
+            <section class="history-tabs-wrap">
+                <button class="htab active" data-htab="semana">Semana</button>
+                <button class="htab" data-htab="peso">Peso</button>
+            </section>
+
+            <!-- Weekly View -->
+            <section id="htab-semana" class="htab-content active">
+                <div class="week-summary">
+                    <div class="ws-item">
+                        <span class="ws-val" id="week-total-cal">0</span>
+                        <span class="ws-lbl">Calorías totales</span>
+                    </div>
+                    <div class="ws-item">
+                        <span class="ws-val" id="week-avg-cal">0</span>
+                        <span class="ws-lbl">Media diaria</span>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <div class="chart-bars" id="weekly-chart"></div>
+                    <div class="chart-days">
+                        <span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span>
+                    </div>
+                </div>
+                <div class="week-macro-summary">
+                    <div class="wms-card">
+                        <span class="wms-dot prot-dot"></span>
+                        <span class="wms-label">Proteínas</span>
+                        <span class="wms-val" id="week-prot">0g</span>
+                    </div>
+                    <div class="wms-card">
+                        <span class="wms-dot carb-dot"></span>
+                        <span class="wms-label">Carbohidratos</span>
+                        <span class="wms-val" id="week-carb">0g</span>
+                    </div>
+                    <div class="wms-card">
+                        <span class="wms-dot fat-dot"></span>
+                        <span class="wms-label">Grasas</span>
+                        <span class="wms-val" id="week-fat">0g</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Weight Tracking -->
+            <section id="htab-peso" class="htab-content">
+                <div class="weight-header-cards">
+                    <div class="wh-card target">
+                        <ion-icon name="trophy"></ion-icon>
+                        <div>
+                            <span class="wh-label">Objetivo</span>
+                            <span class="wh-val" id="weight-target-display">65 kg</span>
+                        </div>
+                    </div>
+                    <div class="wh-card current">
+                        <ion-icon name="body"></ion-icon>
+                        <div>
+                            <span class="wh-label">Actual</span>
+                            <span class="wh-val" id="weight-current-display">67 kg</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="weight-progress-card">
+                    <div class="wp-row">
+                        <span class="wp-label">Progreso</span>
+                        <span class="wp-pct" id="weight-pct">0%</span>
+                    </div>
+                    <div class="wp-bar-bg"><div class="wp-bar-fill" id="weight-bar" style="width:0%"></div></div>
+                    <span class="wp-hint" id="weight-hint">Te faltan 2 kg para tu objetivo</span>
+                </div>
+
+                <!-- Weight Chart -->
+                <div class="weight-chart-card">
+                    <h4>Evolución del peso</h4>
+                    <canvas id="weight-canvas" width="360" height="180"></canvas>
+                </div>
+
+                <!-- Log Weight -->
+                <div class="log-weight-card">
+                    <h4>Registrar peso</h4>
+                    <div class="lw-row">
+                        <input type="number" id="input-weight" placeholder="67.0" step="0.1" min="30" max="300">
+                        <span class="lw-unit">kg</span>
+                        <button class="btn-lime" id="btn-log-weight">Guardar</button>
+                    </div>
+                </div>
+
+                <!-- Weight History List -->
+                <div class="weight-history">
+                    <h4>Últimos registros</h4>
+                    <div id="weight-history-list"></div>
+                </div>
+            </section>
+        </main>
+
+        <!-- ================= REGISTRO (MODAL) ================= -->
+        <div id="modal-registro" class="modal-overlay">
+            <div class="modal-content">
+                <div class="modal-handle"></div>
+                <h3>Registrar alimento</h3>
+                <div class="registro-options">
+                    <button class="reg-opt" id="reg-manual">
+                        <ion-icon name="create-outline"></ion-icon>
+                        <span>Manual</span>
+                        <small>Introduce nombre y macros</small>
+                    </button>
+                    <button class="reg-opt" id="reg-texto">
+                        <ion-icon name="chatbubble-outline"></ion-icon>
+                        <span>Descripción IA</span>
+                        <small>Describe tu plato</small>
+                    </button>
+                    <button class="reg-opt" id="reg-favorito">
+                        <ion-icon name="star-outline"></ion-icon>
+                        <span>Favoritos</span>
+                        <small>Desde tus platos guardados</small>
+                    </button>
+                    <button class="reg-opt" id="reg-barcode">
+                        <ion-icon name="barcode-outline"></ion-icon>
+                        <span>Código de barras</span>
+                        <small>Escanea el producto</small>
+                    </button>
+                </div>
+
+                <!-- Manual Form (shown when Manual is selected) -->
+                <div id="form-manual" class="reg-form" style="display:none">
+                    <input type="text" id="food-name" placeholder="Nombre del alimento" class="input-dark">
+                    <div class="form-row">
+                        <div class="form-field">
+                            <label>Kcal</label>
+                            <input type="number" id="food-kcal" placeholder="0" class="input-dark">
+                        </div>
+                        <div class="form-field">
+                            <label>Proteínas (g)</label>
+                            <input type="number" id="food-prot" placeholder="0" class="input-dark">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-field">
+                            <label>Carbohidratos (g)</label>
+                            <input type="number" id="food-carb" placeholder="0" class="input-dark">
+                        </div>
+                        <div class="form-field">
+                            <label>Grasas (g)</label>
+                            <input type="number" id="food-fat" placeholder="0" class="input-dark">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <label class="checkbox-wrap">
+                            <input type="checkbox" id="food-fav-check"> Guardar en favoritos
+                        </label>
+                    </div>
+                    <button class="btn-lime full" id="btn-add-food">Añadir alimento</button>
+                </div>
+
+                <button class="btn-close-modal" id="close-modal"><ion-icon name="close"></ion-icon></button>
+            </div>
+        </div>
+
+        <!-- ================= PERFIL ================= -->
+        <main id="screen-perfil" class="screen">
+            <header class="header">
+                <div class="header-left">
+                    <div class="app-icon"><ion-icon name="nutrition-outline"></ion-icon></div>
+                    <span class="app-title">Perfil</span>
+                </div>
+            </header>
+
+            <section class="profile-section">
+                <div class="profile-card">
+                    <h4>Datos físicos</h4>
+                    <div class="pf-row">
+                        <label>Sexo</label>
+                        <div class="sex-toggle">
+                            <button class="sex-btn active" data-sex="hombre">Hombre</button>
+                            <button class="sex-btn" data-sex="mujer">Mujer</button>
+                        </div>
+                    </div>
+                    <div class="pf-row">
+                        <label>Peso (kg)</label>
+                        <input type="number" id="pf-peso" value="67" step="0.1" class="input-dark">
+                    </div>
+                    <div class="pf-row">
+                        <label>Altura (cm)</label>
+                        <input type="number" id="pf-altura" value="173" class="input-dark">
+                    </div>
+                    <div class="pf-row">
+                        <label>Edad</label>
+                        <input type="number" id="pf-edad" value="17" class="input-dark">
+                    </div>
+                </div>
+
+                <div class="profile-card">
+                    <h4>Nivel de actividad</h4>
+                    <div class="activity-options">
+                        <button class="act-btn" data-factor="1.2">Sedentario<small>Poco o nada de ejercicio</small></button>
+                        <button class="act-btn" data-factor="1.375">Ligero<small>1-3 días/semana</small></button>
+                        <button class="act-btn active" data-factor="1.55">Moderado<small>3-5 días/semana</small></button>
+                        <button class="act-btn" data-factor="1.725">Intenso<small>6-7 días/semana</small></button>
+                        <button class="act-btn" data-factor="1.9">Muy intenso<small>2x al día</small></button>
+                    </div>
+                </div>
+
+                <div class="profile-card">
+                    <h4>Medida del plato</h4>
+                    <p class="pf-hint">Introduce las medidas de tu plato habitual para que la IA estime mejor las porciones.</p>
+                    <div class="pf-row">
+                        <label>Diámetro (cm)</label>
+                        <input type="number" id="pf-plato-d" value="26" class="input-dark">
+                    </div>
+                    <div class="pf-row">
+                        <label>Profundidad (cm)</label>
+                        <input type="number" id="pf-plato-h" value="3" class="input-dark">
+                    </div>
+                </div>
+
+                <div class="profile-card">
+                    <h4>Peso objetivo</h4>
+                    <div class="pf-row">
+                        <label>Objetivo (kg)</label>
+                        <input type="number" id="pf-peso-obj" value="65" step="0.1" class="input-dark">
+                    </div>
+                </div>
+
+                <!-- Calculated Goals -->
+                <div class="profile-card goals-card">
+                    <h4>Objetivos calculados (Harris-Benedict)</h4>
+                    <div class="goals-grid">
+                        <div class="goal-item cal-goal">
+                            <span class="goal-val" id="goal-kcal">2.131</span>
+                            <span class="goal-lbl">kcal/día</span>
+                            <span class="goal-sub">Déficit −20%</span>
+                        </div>
+                        <div class="goal-item">
+                            <span class="goal-val" id="goal-prot">134g</span>
+                            <span class="goal-lbl">Proteínas</span>
+                            <span class="goal-sub">2g/kg</span>
+                        </div>
+                        <div class="goal-item">
+                            <span class="goal-val" id="goal-carb">213g</span>
+                            <span class="goal-lbl">Carbohidratos</span>
+                            <span class="goal-sub">Resto kcal</span>
+                        </div>
+                        <div class="goal-item">
+                            <span class="goal-val" id="goal-fat">54g</span>
+                            <span class="goal-lbl">Grasas</span>
+                            <span class="goal-sub">0.8g/kg</span>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn-lime full" id="btn-recalculate">Recalcular objetivos</button>
+            </section>
+        </main>
+
+        <!-- ================= FAVORITOS ================= -->
+        <main id="screen-favoritos" class="screen">
+            <header class="header">
+                <div class="header-left">
+                    <div class="app-icon"><ion-icon name="nutrition-outline"></ion-icon></div>
+                    <span class="app-title">Favoritos</span>
+                </div>
+            </header>
+
+            <section class="fav-section">
+                <div id="fav-list">
+                    <div class="empty-state">
+                        <ion-icon name="star-outline"></ion-icon>
+                        <p>No tienes favoritos guardados</p>
+                        <span>Marca alimentos como favoritos al registrarlos</span>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- ================= BOTTOM NAVIGATION ================= -->
+        <nav class="bottom-nav">
+            <button class="nav-item active" data-target="screen-hoy">
+                <ion-icon name="home"></ion-icon>
+                <span>Hoy</span>
+            </button>
+            <button class="nav-item" data-target="screen-historial">
+                <ion-icon name="bar-chart"></ion-icon>
+                <span>Historial</span>
+            </button>
+            <button class="nav-item fab" id="btn-fab">
+                <ion-icon name="add"></ion-icon>
+            </button>
+            <button class="nav-item" data-target="screen-perfil">
+                <ion-icon name="person"></ion-icon>
+                <span>Perfil</span>
+            </button>
+            <button class="nav-item" data-target="screen-favoritos">
+                <ion-icon name="star"></ion-icon>
+                <span>Favoritos</span>
+            </button>
+        </nav>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
